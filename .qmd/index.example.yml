@@ -1,0 +1,30 @@
+collections:
+  pharmacy-categories:
+    # Replace with the absolute path to the wiki/ directory of your vault
+    path: /ABSOLUTE/PATH/TO/cursor-llm-wiki-qmd/example-vault/wiki
+    pattern: "**/*.md"
+    context:
+      "": "Local LLM Wiki for pharmacy assortment category modeling. Only wiki/ is indexed. Compiled card layers: sources, entities, concepts, analyses."
+      analyses: "Analytical cards layer: methodological deep dives, open questions, and domain model limitations."
+      analyses/scenarios-open-questions-and-limitations.md: "Analysis card covering open questions and limitations: breakdown of product, mathematical, and technical risks in pharmacy category scenario modeling."
+      overview.md: "High-level knowledge base overview: domain landscape of pharmacy categories, architectural component status, open questions, and methodological boundaries."
+      concepts: "Concepts layer: core business terms, rules, and calculation algorithms (LFL comparison, counterfactual What-If simulation, monthly category recalculation)."
+      entities: "Entities layer: domain system components — Oracle DWH, OLAP reporting cube, pharmacy category grades, and the Power BI HTML category modeling prototype."
+      sources: "Primary sources layer: DWH pipeline boundary audits and Power BI HTML prototype traceability checks against the customer mockup."
+      concepts/counterfactual-category-simulation.md: "Counterfactual What-If simulation concept: retrospective simulation of revenue and gross profit under a virtual pharmacy category change without predictive extrapolation."
+      concepts/like-for-like-comparison.md: "Like-for-Like (LFL) comparison concept: methodology for evaluating retail pharmacy network dynamics across mature stores while filtering out new openings."
+      concepts/monthly-category-recalculation.md: "Monthly category recalculation concept: scheduled batch procedure in Oracle DWH run after month-end close using batch-level repricing."
+      concepts/demand-price-elasticity.md: "Price elasticity of demand coefficient epsilon measuring volume sensitivity to price changes during category transitions: implemented as a [0; 1.5] What-If slider in the prototype to adjust simulated gross profit and find the break-even threshold."
+      entities/olap-cube.md: "Reporting OLAP cube entity: SSAS Tabular analytical model (OLAP.bim), M400 scenario fact table, DAX comparison measures, and sales dimensions."
+      entities/oracle-dwh.md: "Oracle DWH entity: central relational data warehouse, batch repricing compute engine, scenario ETL pipeline (pu te / pu tf), and fact tables."
+      entities/pharmacy-category.md: "Pharmacy category entity: store classification grade governing assortment pricing rules, markup matrices, and category transition scenarios."
+      entities/power-bi-category-modeling-prototype.md: "Interactive 6-page HTML/Chart.js prototype for pharmacy category scenario modeling; UX and metric reference for the target Power BI report."
+      sources/2026-10-15--sales-scenarios-source-audit-and-forecasting-boundaries.md: "Primary source (data pipeline audit, 2026-10-15): DWH pipeline inspection, responsibility boundary between Oracle and DWH, and methodological separation of retrospective What-If simulation from forecasting."
+      sources/2026-10-16--powerbi-prototype-audit-against-customer-mockup.md: "Primary traceability audit of the HTML prototype against the customer mockup: >85% requirement coverage, advantages of the 6-page layout, and four critical UI gaps."
+      conventions.md: "Wiki conventions and governance rules: domain preferences, card naming standards, tags, wikilinks, and data layer boundaries."
+      index.md: "Knowledge base catalog: structured registry of all source, entity, concept, and analysis cards with one-line descriptions and vault statistics."
+      log.md: "Knowledge base operation log: chronological append-only record of ingest, query, lint, and structural maintenance operations."
+models:
+  embed: hf:ggml-org/embeddinggemma-300M-GGUF/embeddinggemma-300M-Q8_0.gguf
+  generate: hf:tobil/qmd-query-expansion-1.7B-gguf/qmd-query-expansion-1.7B-q4_k_m.gguf
+  rerank: hf:ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF/qwen3-reranker-0.6b-q8_0.gguf

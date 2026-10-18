@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "collection": "pharmacy-categories",
+  "objects": {
+    "": {
+      "kind": "root",
+      "content_sha256": "example-root-sha256",
+      "context_sha256": "example-context-sha256",
+      "reviewed_at": "2026-10-17T10:00:00+00:00"
+    },
+    "concepts/demand-price-elasticity.md": {
+      "kind": "file",
+      "content_sha256": "example-file-sha256",
+      "context_sha256": "example-context-sha256",
+      "reviewed_at": "2026-10-17T10:00:00+00:00"
+    }
+  }
+}
