@@ -4,6 +4,22 @@ A set of project-level **Cursor Skills**, deterministic CLI wrapper scripts, and
 
 Companion repository for the article **"How to Turn Cursor into Long-Term Project Memory: LLM Wiki, QMD, and Cursor CLI"**.
 
+This branch adds a local Beads workflow alongside the wiki. Beads holds the task
+graph, comments and acceptance criteria. The wiki holds the findings that should
+outlive a task. The [walkthrough](guides/beads-workflow.md) shows how to reproduce
+the cycle with a synthetic case, from blocking research to a wiki link on the next
+task. The [root AGENTS.md](AGENTS.md) records the working rules.
+
+```bash
+git clone --branch llm_wiki_beads https://github.com/Ivan-Eremenko/cursor-llm-wiki-qmd
+cd cursor-llm-wiki-qmd
+./scripts/init-beads.sh
+bd ready --exclude-type epic --json --readonly
+```
+
+The Beads database stays in the clone. The walkthrough includes QMD setup and
+commands for both Cursor Agent CLI and Qwen Code.
+
 ---
 
 ## Architecture Overview
@@ -70,6 +86,7 @@ Tested on macOS (Apple Silicon) with the following tool versions:
 
 | Component | Verified Version | Purpose |
 |---|---|---|
+| **Beads** (`bd`) | `1.4.0` | Embedded Dolt task database and dependencies |
 | **Cursor Agent CLI** (`agent`) | `2026.10.16-e3cb207` | Isolated agent execution (`--model auto`) from Bash/Python wrappers |
 | **QMD** (`qmd`) | `2.8.3 (facd35e)` | Local hybrid Markdown search (BM25 + embeddings + reranking) and MCP server |
 | **Python** (`python3`) | `3.10+` (standard library) | Execution of `validate-wiki.py` and `context_cli.py` (no external `pip` packages required) |
@@ -138,6 +155,12 @@ Wiki validation passed: 11 cards, 2 sources, 147 valid wikilinks, 0 broken
 ---
 
 ## Usage
+
+The ingest and context wrappers accept `--agent cursor` (default) or
+`--agent qwen`. Qwen Code uses its configured model and runs from the vault
+directory. Set `QWEN_CODE_BIN` to override the executable and
+`QWEN_AGENT_MODEL` to override the model. In Zed or another editor, use the
+same wrappers from the terminal.
 
 ### In Cursor Chat (via Skill Slash Commands)
 

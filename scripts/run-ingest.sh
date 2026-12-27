@@ -9,25 +9,32 @@ AGENT_BIN="${CURSOR_AGENT_BIN:-$DEFAULT_AGENT_BIN}"
 QMD_COLLECTION="${QMD_COLLECTION:-pharmacy-categories}"
 VALIDATOR="$SCRIPT_DIR/validate-wiki.py"
 
+AGENT="cursor"
 MODE="auto"
 FORCE=0
 TARGET_ARG=""
 
 usage() {
   cat <<'EOF'
-Usage: run-ingest.sh [--auto] [--plan] [--force] [filename-or-path]
+Usage: run-ingest.sh [--agent cursor|qwen] [--auto] [--plan] [--force] [filename-or-path]
 
 Without a filename, ingests every raw/*.md or raw/*.txt resource that does not
 yet have a source card. Automatic execution is the default.
 
+  --agent  Select Cursor (default) or Qwen Code
   --auto   Automatic ingest (accepted for backwards compatibility)
-  --plan   Ask Cursor Agent CLI for a read-only plan; do not change the vault
+  --plan   Ask the selected agent for a read-only plan; do not change the vault
   --force  Re-ingest the explicitly named resource
 EOF
 }
 
 while (($#)); do
   case "$1" in
+    --agent)
+      if [[ "${2:-}" != cursor && "${2:-}" != qwen ]]; then
+        printf '%s\n' '--agent requires cursor or qwen.' >&2; exit 2
+      fi
+      AGENT="$2"; shift ;;
     --auto) MODE="auto" ;;
     --plan) MODE="plan" ;;
     --force) FORCE=1 ;;
@@ -55,7 +62,11 @@ for command in python3 qmd; do
     exit 1
   fi
 done
-if [[ ! -x "$AGENT_BIN" ]]; then
+if [[ "$AGENT" == qwen ]]; then
+  if ! command -v "${QWEN_CODE_BIN:-qwen}" >/dev/null; then
+    printf 'Qwen Code CLI is unavailable.\n' >&2; exit 1
+  fi
+elif [[ ! -x "$AGENT_BIN" ]]; then
   printf 'Cursor Agent CLI is unavailable or not executable: %s\n' "$AGENT_BIN" >&2
   exit 1
 fi
@@ -159,6 +170,9 @@ resource, list the source card, cards to create or update, citation changes,
 index/log/overview changes, and open questions. Do not modify any file.
 EOF
 )
+  if [[ "$AGENT" == qwen ]]; then
+    exec "$SCRIPT_DIR/run-qwen.sh" plan "$VAULT" "$prompt"
+  fi
   exec "$AGENT_BIN" --trust --approve-mcps -p --mode plan --model auto \
     --workspace "$VAULT" "$prompt"
 fi
@@ -187,7 +201,8 @@ This is an explicitly authorized automatic ingest: execute it end-to-end
 without asking for confirmation.
 
 Read and strictly follow AGENTS.md, SCHEMA.md and wiki/conventions.md. Search
-the existing wiki with QMD before reading relevant cards. Create the source
+the existing wiki with QMD using collection '$QMD_COLLECTION' before reading
+relevant cards. Keep task IDs, status and links to transient docs/ out of wiki. Create the source
 card with frontmatter resource: '$resource'. Create or update only justified
 entity/concept/analysis cards; avoid one-off concepts and excessive
 granularity. For updated entity/concept cards, update source_count, updated,
@@ -201,9 +216,14 @@ index maintenance and validation after you finish.
 EOF
 )
   agent_log="$TMP_DIR/agent-$(printf '%s' "$resource" | shasum -a 256 | cut -c1-12).log"
-  if ! "$AGENT_BIN" --trust -f --approve-mcps -p --model auto \
-    --workspace "$VAULT" "$prompt" >"$agent_log" 2>&1; then
-    printf 'Cursor Agent CLI failed for %s. Full output:\n' "$resource" >&2
+  if [[ "$AGENT" == qwen ]]; then
+    backend=("$SCRIPT_DIR/run-qwen.sh" auto-edit "$VAULT" "$prompt")
+  else
+    backend=("$AGENT_BIN" --trust -f --approve-mcps -p --model auto
+      --workspace "$VAULT" "$prompt")
+  fi
+  if ! "${backend[@]}" >"$agent_log" 2>&1; then
+    printf 'Agent (%s) failed for %s. Full output:\n' "$AGENT" "$resource" >&2
     cat "$agent_log" >&2
     exit 1
   fi

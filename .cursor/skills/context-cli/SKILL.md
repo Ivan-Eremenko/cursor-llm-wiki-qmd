@@ -1,10 +1,10 @@
 ---
 name: context-cli
-description: Populate and audit human-written QMD path contexts for the LLM Wiki via a deterministic wrapper and Cursor Agent CLI (--model auto). Use when invoked via /context-cli, including --audit, --plan, and --prune.
+description: Populate and audit human-written QMD path contexts for the LLM Wiki via a deterministic wrapper and the selected agent CLI. Use when invoked via /context-cli, including --audit, --plan, and --prune.
 disable-model-invocation: true
 ---
 
-# QMD Context via Cursor Agent CLI
+# QMD Context via Cursor or Qwen Code CLI
 
 This skill is a thin orchestration wrapper. Do not inspect `wiki/`, `.qmd/`,
 terminals, or MCP tools manually: discovering missing or stale path contexts,
@@ -12,6 +12,8 @@ invoking the nested CLI agent, writing contexts via QMD, updating the SHA-256
 state file, and verifying coverage are all implemented in `run-context.sh`.
 
 ## Invocation Modes
+
+Pass `--agent qwen` to select Qwen Code. The default is `--agent cursor`.
 
 - `/context-cli` — add only missing explicit path contexts.
 - `/context-cli --audit` — add missing path contexts and audit existing ones

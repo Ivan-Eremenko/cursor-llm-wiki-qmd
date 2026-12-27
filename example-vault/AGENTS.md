@@ -12,12 +12,14 @@ The operator adds raw sources and asks questions. You write summaries, cards, cr
 
 ## Invariant Rules
 
-1. **Never modify `raw/`.** Read-only. Do not create or overwrite raw source documents during wiki operations.
+1. **Treat `raw/` as read-only during wiki operations.** Before closing analytical work in Beads, save the result to a new source as described in the [root AGENTS.md](../AGENTS.md). Existing sources are immutable.
 2. Do not index or import governance/system files into the wiki card catalog: `AGENTS.md`, `SCHEMA.md`, `.obsidian/`, `raw/`.
 3. Write `wiki/` pages strictly according to `SCHEMA.md` and only after a confirmed plan (except during an explicit automated `/ingest-cli` run).
 4. After any write that adds or modifies cards: rebuild `wiki/index.md` and prepend an entry to `wiki/log.md`.
 5. Use `[[wikilinks]]` for all internal cross-references.
 6. Write cards in the language of the source document; reply to the operator in the language of their latest message.
+
+Keep live task state and Beads IDs out of wiki cards. Cite the source with `resource: raw/<file>.md`. The source may record `Parent Bead` in its header. Never cite transient `docs/` files from raw sources or wiki cards.
 
 ## Search & Indexing
 

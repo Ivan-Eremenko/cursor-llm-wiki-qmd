@@ -27,6 +27,8 @@ This skill extracts the core findings, domain logic, and analytical conclusions 
 
 ## Output File Format & Structure
 
+When capturing the result of a Beads task, add the collection and `Parent Bead` to the source header. Keep the result self-contained and use a new filename. Read the root `AGENTS.md` for the close and ingest sequence.
+
 ### 1. File Naming Convention
 - **Path:** `example-vault/raw/YYYY-MM-DD--<kebab-case-slug>.md` (replace `example-vault` with your vault path when configuring for your own repository)
 - `YYYY-MM-DD` — current date (e.g., `2026-10-16`).

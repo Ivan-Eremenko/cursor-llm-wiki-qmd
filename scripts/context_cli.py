@@ -43,6 +43,7 @@ def parse_args() -> argparse.Namespace:
         prog="run-context.sh",
         description="Add or audit explicit QMD contexts for an LLM Wiki.",
     )
+    parser.add_argument("--agent", choices=["cursor", "qwen"], default="cursor")
     parser.add_argument(
         "--audit",
         action="store_true",
@@ -82,14 +83,16 @@ def run(
     )
 
 
-def require_environment() -> None:
+def require_environment(agent: str) -> None:
     required = [WIKI, REPO_ROOT / ".qmd" / "index.yml"]
     for path in required:
         if not path.exists():
             raise SystemExit(f"Required path is missing: {path}")
     if not WIKI.is_dir():
         raise SystemExit(f"Wiki path is not a directory: {WIKI}")
-    if not AGENT_BIN.is_file() or not os.access(AGENT_BIN, os.X_OK):
+    if agent == "qwen" and not shutil.which(os.environ.get("QWEN_CODE_BIN", "qwen")):
+        raise SystemExit("Qwen Code CLI is unavailable")
+    if agent == "cursor" and (not AGENT_BIN.is_file() or not os.access(AGENT_BIN, os.X_OK)):
         raise SystemExit(
             f"Cursor Agent CLI is unavailable or not executable: {AGENT_BIN}"
         )
@@ -348,7 +351,9 @@ def parse_agent_decisions(
     return [decisions[item["path"]] for item in candidates]
 
 
-def call_agent(candidates: list[dict[str, str]], audit: bool) -> list[dict[str, str]]:
+def call_agent(
+    candidates: list[dict[str, str]], audit: bool, agent: str
+) -> list[dict[str, str]]:
     prompt = build_prompt(candidates, audit)
     command = [
         str(AGENT_BIN),
@@ -365,10 +370,12 @@ def call_agent(candidates: list[dict[str, str]], audit: bool) -> list[dict[str, 
         str(VAULT),
         prompt,
     ]
+    if agent == "qwen":
+        command = [str(SCRIPT_DIR / "run-qwen.sh"), "plan", str(VAULT), prompt]
     result = run(command, cwd=VAULT, check=False)
     if result.returncode != 0:
         message = result.stderr.strip() or result.stdout.strip()
-        raise SystemExit(f"Cursor Agent CLI failed:\n{message}")
+        raise SystemExit(f"Agent ({agent}) failed:\n{message}")
     try:
         return parse_agent_decisions(result.stdout, candidates)
     except (ValueError, json.JSONDecodeError) as error:
@@ -385,7 +392,7 @@ def call_agent(candidates: list[dict[str, str]], audit: bool) -> list[dict[str, 
                 handle.write(result.stderr)
             log_path = handle.name
         raise SystemExit(
-            f"Cursor Agent CLI returned an invalid response: {error}. "
+            f"Agent ({agent}) returned an invalid response: {error}. "
             f"Full output: {log_path}"
         ) from error
 
@@ -502,14 +509,14 @@ def validate_result(
 
 def main() -> int:
     args = parse_args()
-    require_environment()
+    require_environment(args.agent)
     objects = discover_objects()
     contexts_before = list_contexts()
     state = load_state()
     candidates = candidate_records(objects, contexts_before, state, args.audit)
     orphans = sorted(set(contexts_before) - set(objects))
 
-    decisions = call_agent(candidates, args.audit) if candidates else []
+    decisions = call_agent(candidates, args.audit, args.agent) if candidates else []
     print_plan(decisions, orphans, args.prune)
     if args.plan:
         print("\n--plan mode: no changes were applied.")

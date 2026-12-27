@@ -5,3 +5,11 @@ __pycache__/
 .env
 .qmd/index.sqlite*
 .qmd/models/
+
+# Local configuration, task state and transient evidence
+.beads/
+.beads.gate.lock
+.cursor/mcp.json
+.qmd/index.yml
+.qmd/context-cli-state.json
+/example-vault/docs/

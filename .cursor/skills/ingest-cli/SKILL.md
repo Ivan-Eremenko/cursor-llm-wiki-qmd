@@ -1,9 +1,9 @@
 ---
 name: ingest-cli
-description: Automatically ingest documents from raw/ into the LLM Wiki via a deterministic wrapper script and Cursor Agent CLI (--model auto). Use when invoked via /ingest-cli, including --plan, --force, and an explicit file path.
+description: Automatically ingest documents from raw/ into the LLM Wiki via a deterministic wrapper script and the selected agent CLI. Use when invoked via /ingest-cli, including --plan, --force, and an explicit file path.
 ---
 
-# Ingest via Cursor Agent CLI
+# Ingest via Cursor or Qwen Code CLI
 
 This skill is a thin orchestration wrapper. Do not inspect `raw/`, `wiki/`,
 terminals, or MCP tools manually: target discovery, nested CLI agent invocation,
@@ -11,6 +11,8 @@ wiki structural validation, QMD re-indexing, and final reporting are all handled
 inside `run-ingest.sh`.
 
 ## Invocation Modes
+
+Pass `--agent qwen` to select Qwen Code. The default is `--agent cursor`.
 
 - `/ingest-cli` — automatically ingest all new raw documents.
 - `/ingest-cli --auto` — same as above; flag retained for compatibility.

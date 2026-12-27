@@ -1,0 +1,10 @@
+---
+description: Local Beads task workflow and LLM Wiki handoff
+alwaysApply: true
+---
+
+Read the root `AGENTS.md` before using Beads. Start from the actionable queue
+and consult the vault when a task needs project context. Before closing
+analytical work, save its conclusions in a new raw source and cite that source
+in the close reason. Follow the local vault instructions when compiling wiki
+cards.
